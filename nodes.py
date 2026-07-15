@@ -1,6 +1,7 @@
 from langchain_ollama import ChatOllama
 
 from prompts import PLANNER_PROMPT
+from prompts import ITINERARY_PROMPT
 from models import PlannerDecision
 
 llm = ChatOllama(
@@ -17,6 +18,7 @@ def planner(state):
         question=state["question"],
         completed_tools=state["completed_tools"]
     )
+
 
     response = planner_llm.invoke(prompt)
 
