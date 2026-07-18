@@ -1,148 +1,208 @@
+import json
+import re
+
 from langchain_ollama import ChatOllama
 
-from prompts import PLANNER_PROMPT
-from prompts import ITINERARY_PROMPT
+from prompts import PLANNER_PROMPT, ITINERARY_PROMPT
+
 from models import PlannerDecision
 
-llm = ChatOllama(
+from tools.weather import get_weather
+from tools.flights import get_flights
+from tools.hotels import get_hotels
+from tools.restaurants import get_restaurants
+from tools.attractions import get_attractions
+
+
+planner_llm = ChatOllama(
     model="qwen3:4b",
-    num_predict=2000,   
+    temperature=0.2,
+    num_predict=300,
 )
 
-planner_llm = llm.with_structured_output(
-    PlannerDecision
+itinerary_llm = ChatOllama(
+    model="qwen3:4b",
+    temperature=0.6,
+    num_predict=300,
 )
+
+
+# -------------------------
+# Helper
+# -------------------------
+
+def extract_json(text: str):
+    """
+    Extract first JSON object from LLM response.
+    Handles markdown code blocks too.
+    """
+    text = text.strip()
+
+    if text.startswith("```"):
+        text = re.sub(r"```json|```", "", text).strip()
+
+    start = text.find("{")
+    end = text.rfind("}")
+
+    if start == -1 or end == -1:
+        raise ValueError(f"No JSON found:\n{text}")
+
+    return json.loads(text[start:end + 1])
+
+
+# -------------------------
+# Planner
+# -------------------------
 
 def planner(state):
-    completed = state["completed_tools"]
 
-    if not state.get("city"):
+    print("\nPlanner Running")
+    print("Completed:", state["completed_tools"])
+
+    if state["city"] == "":
+
         prompt = PLANNER_PROMPT.format(
             question=state["question"],
-            completed_tools=completed,
+            completed_tools=state["completed_tools"]
         )
+
         response = planner_llm.invoke(prompt)
-        state["city"] = response.city
-        state["days"] = response.days
-        state["budget"] = response.budget
+
+        print("\n========== RAW PLANNER ==========\n")
+        print(repr(response.content))
+        print("\n===============================\n")
+
+        data = extract_json(response.content)
+
+        state["city"] = data.get("city", "")
+        state["days"] = data.get("days", 3)
+        state["budget"] = data.get("budget", "medium")
+
+    completed = state["completed_tools"]
 
     if "weather" not in completed:
         state["next_tool"] = "weather"
+
     elif "flights" not in completed:
         state["next_tool"] = "flights"
+
     elif "hotels" not in completed:
         state["next_tool"] = "hotels"
+
     elif "restaurants" not in completed:
         state["next_tool"] = "restaurants"
+
     elif "attractions" not in completed:
         state["next_tool"] = "attractions"
+
     else:
         state["next_tool"] = "generate_itinerary"
 
+    print("Routing ->", state["next_tool"])
+
     return state
 
-from tools.weather import get_weather
+
+# -------------------------
+# Weather
+# -------------------------
 
 def weather_tool(state):
 
-    city = state["city"]
+    print("Weather Tool Running")
 
-    weather = get_weather(city)
-
-    state["weather"] = weather
+    state["weather"] = get_weather(state["city"])
 
     state["completed_tools"].append("weather")
 
     return state
 
-from tools.flights import get_flights
+
+# -------------------------
+# Flights
+# -------------------------
 
 def flight_tool(state):
 
-    city = state["city"]
+    print("Flight Tool Running")
 
-    flight = get_flights(city)
+    state["flights"] = get_flights(state["city"])
 
-    state["flights"] = flight
-
-    state["completed_tools"].append(
-        "flights"
-    )
+    state["completed_tools"].append("flights")
 
     return state
 
-from tools.hotels import get_hotels
+
+# -------------------------
+# Hotels
+# -------------------------
 
 def hotel_tool(state):
 
-    city = state["city"]
+    print("Hotel Tool Running")
 
-    hotel = get_hotels(city)
-
-    state["hotels"] = hotel
+    state["hotels"] = get_hotels(state["city"])
 
     state["completed_tools"].append("hotels")
 
     return state
 
-from tools.restaurants import get_restaurants
+
+# -------------------------
+# Restaurants
+# -------------------------
+
 def restaurant_tool(state):
 
-    city = state["city"]
+    print("Restaurant Tool Running")
 
-    restaurant = get_restaurants(city)
-
-    state["restaurants"] = restaurant
+    state["restaurants"] = get_restaurants(state["city"])
 
     state["completed_tools"].append("restaurants")
 
     return state
 
-from tools.attractions import get_attractions
+
+# -------------------------
+# Attractions
+# -------------------------
 
 def attraction_tool(state):
 
-    city = state["city"]
+    print("Attraction Tool Running")
 
-    attraction = get_attractions(city)
-
-    state["attractions"] = attraction
+    state["attractions"] = get_attractions(state["city"])
 
     state["completed_tools"].append("attractions")
 
     return state
 
-from models import Itinerary
 
-itinerary_llm = llm.with_structured_output(
-    Itinerary
-)
+# -------------------------
+# Itinerary
+# -------------------------
+
 def itinerary_generator(state):
 
+    print("\nItinerary Generator Running\n")
+
     prompt = ITINERARY_PROMPT.format(
-
         city=state["city"],
-
         days=state["days"],
-
         budget=state["budget"],
-
         weather=state["weather"],
-
         flights=state["flights"],
-
         hotels=state["hotels"],
-
         restaurants=state["restaurants"],
-
-        attractions=state["attractions"]
-
+        attractions=state["attractions"],
     )
 
     response = itinerary_llm.invoke(prompt)
 
-    state["itinerary"] = response.itinerary
+    print("\n========== RAW ITINERARY ==========\n")
+    print(response.content[:500])
+    print("\n===================================\n")
+
+    state["itinerary"] = response.content
 
     return state
-
-
