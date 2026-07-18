@@ -5,7 +5,8 @@ from prompts import ITINERARY_PROMPT
 from models import PlannerDecision
 
 llm = ChatOllama(
-    model="qwen3:4b"
+    model="qwen3:4b",
+    num_predict=2000,   
 )
 
 planner_llm = llm.with_structured_output(
@@ -13,41 +14,32 @@ planner_llm = llm.with_structured_output(
 )
 
 def planner(state):
-
-    prompt = PLANNER_PROMPT.format(
-        question=state["question"],
-        completed_tools=state["completed_tools"]
-    )
-
-
-    response = planner_llm.invoke(prompt)
-
-    state["city"] = response.city
-    state["days"] = response.days
-    state["budget"] = response.budget
-
     completed = state["completed_tools"]
+
+    if not state.get("city"):
+        prompt = PLANNER_PROMPT.format(
+            question=state["question"],
+            completed_tools=completed,
+        )
+        response = planner_llm.invoke(prompt)
+        state["city"] = response.city
+        state["days"] = response.days
+        state["budget"] = response.budget
 
     if "weather" not in completed:
         state["next_tool"] = "weather"
-
     elif "flights" not in completed:
         state["next_tool"] = "flights"
-
     elif "hotels" not in completed:
         state["next_tool"] = "hotels"
-
     elif "restaurants" not in completed:
         state["next_tool"] = "restaurants"
-
     elif "attractions" not in completed:
         state["next_tool"] = "attractions"
-
     else:
         state["next_tool"] = "generate_itinerary"
 
     return state
-
 
 from tools.weather import get_weather
 

@@ -39,18 +39,6 @@ builder.add_conditional_edges(
 )
 
 builder.add_edge(
-    "weather",
-    "planner"
-)
-
-graph = builder.compile()
-
-builder.add_node(
-    "flights",
-    flight_tool
-)
-
-builder.add_edge(
     "flights",
     "planner"
 )
@@ -63,13 +51,9 @@ builder.add_edge("attractions", "planner")
 
 from nodes import itinerary_generator
 
-builder.add_node(
-    "generate_itinerary",
-    itinerary_generator
-)
-
 builder.add_edge(
     "generate_itinerary",
     END
 )
 
+graph = builder.compile()
