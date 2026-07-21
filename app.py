@@ -1,7 +1,7 @@
 import json
+from pprint import pprint
 
 from graph import graph
-
 
 question = input("Ask your travel query: ")
 
@@ -17,23 +17,32 @@ initial_state = {
     "hotels": "",
     "restaurants": "",
     "attractions": "",
-    "itinerary": ""
+    "itinerary": "",
 }
+
+print("\nRunning graph...\n")
 
 result = graph.invoke(initial_state)
 
-itinerary = result["itinerary"]
+print("\n========== FINAL STATE ==========\n")
+pprint(result)
+
+print("\n=================================\n")
+
+itinerary = result.get("itinerary", "")
 
 print("\n========== TRAVEL PLAN ==========\n")
 
-try:
-    days = json.loads(itinerary)
-    for day in days:
-        print(f"Day {day.get('Day')}")
-        for key, val in day.items():
-            if key != "Day":
-                print(f"  {key}: {val}")
-        print()
-except (json.JSONDecodeError, TypeError):
-    
-    print(itinerary)
+if not itinerary:
+    print("ERROR: Itinerary is empty!")
+else:
+    try:
+        days = json.loads(itinerary)
+        for day in days:
+            print(f"Day {day.get('Day')}")
+            for key, val in day.items():
+                if key != "Day":
+                    print(f"  {key}: {val}")
+            print()
+    except Exception:
+        print(itinerary)

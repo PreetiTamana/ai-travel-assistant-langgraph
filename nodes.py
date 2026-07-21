@@ -1,11 +1,9 @@
 import json
 import re
 
-from langchain_ollama import ChatOllama
+from ollama import chat
 
 from prompts import PLANNER_PROMPT, ITINERARY_PROMPT
-
-from models import PlannerDecision
 
 from tools.weather import get_weather
 from tools.flights import get_flights
@@ -14,28 +12,31 @@ from tools.restaurants import get_restaurants
 from tools.attractions import get_attractions
 
 
-planner_llm = ChatOllama(
-    model="qwen3:4b",
-    temperature=0.2,
-    num_predict=300,
-)
-
-itinerary_llm = ChatOllama(
-    model="qwen3:4b",
-    temperature=0.6,
-    num_predict=300,
-)
-
-
 # -------------------------
 # Helper
 # -------------------------
 
+from ollama import chat
+
+def ask_llm(prompt):
+    response = chat(
+        model="qwen3:4b",
+        messages=[
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ]
+    )
+
+    print("\nFULL RESPONSE\n")
+    print(response)
+    print("\n-------------------\n")
+
+    return response["message"]["content"]
+
+
 def extract_json(text: str):
-    """
-    Extract first JSON object from LLM response.
-    Handles markdown code blocks too.
-    """
     text = text.strip()
 
     if text.startswith("```"):
@@ -59,20 +60,24 @@ def planner(state):
     print("\nPlanner Running")
     print("Completed:", state["completed_tools"])
 
-    if state["city"] == "":
+    if not state["city"]:
 
         prompt = PLANNER_PROMPT.format(
             question=state["question"],
-            completed_tools=state["completed_tools"]
+            completed_tools=state["completed_tools"],
         )
 
-        response = planner_llm.invoke(prompt)
+        print("\n========== PROMPT ==========\n")
+        print(prompt)
+        print("\n============================\n")
+
+        content = ask_llm(prompt)
 
         print("\n========== RAW PLANNER ==========\n")
-        print(repr(response.content))
-        print("\n===============================\n")
+        print(repr(content))
+        print("\n=================================\n")
 
-        data = extract_json(response.content)
+        data = extract_json(content)
 
         state["city"] = data.get("city", "")
         state["days"] = data.get("days", 3)
@@ -197,12 +202,12 @@ def itinerary_generator(state):
         attractions=state["attractions"],
     )
 
-    response = itinerary_llm.invoke(prompt)
+    itinerary = ask_llm(prompt)
 
     print("\n========== RAW ITINERARY ==========\n")
-    print(response.content[:500])
+    print(itinerary[:1000])
     print("\n===================================\n")
 
-    state["itinerary"] = response.content
+    state["itinerary"] = itinerary
 
     return state

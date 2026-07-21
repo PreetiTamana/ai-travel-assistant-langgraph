@@ -1,62 +1,26 @@
 PLANNER_PROMPT = """
-You are an AI Travel Planning Agent.
-
-Your ONLY job is to extract structured travel information.
-
-Do NOT answer the user's question.
-
-Do NOT explain anything.
-
-Do NOT generate an itinerary.
-
-Do NOT generate weather.
-
-Do NOT generate hotels.
-
-Do NOT generate restaurants.
-
-Do NOT generate attractions.
-
-Extract ONLY:
-
-- city
-- days
-- budget
-- next_tool
+Extract the travel information from the user's request.
 
 Return ONLY valid JSON.
 
-Example:
+Schema:
 
 {{
-  "city": "Goa",
-  "days": 3,
-  "budget": "medium",
+  "city": "<destination city>",
+  "days": <integer>,
+  "budget": "<low|medium|high>",
   "next_tool": "weather"
 }}
 
 Rules:
+- If days are missing, use 3.
+- If budget is missing, use "medium".
+- next_tool is always "weather".
+- Do not write explanations.
+- Do not use markdown.
+- Return JSON only.
 
-If days are not mentioned,
-return
-
-"days": 3
-
-If budget is not mentioned,
-return
-
-"budget": "medium"
-
-The first tool is ALWAYS
-
-"weather"
-
-Completed tools:
-
-{completed_tools}
-
-User Request:
-
+User request:
 {question}
 """
 
