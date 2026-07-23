@@ -1,4 +1,5 @@
 def get_restaurants(city: str):
+    city = city.strip().title()
 
     restaurants = {
         "Goa": "Britto's, Fisherman's Wharf",

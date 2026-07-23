@@ -1,4 +1,5 @@
 def get_weather(city: str):
+    city = city.strip().title()
 
     weather_data = {
         "Goa": "Sunny, 31°C",

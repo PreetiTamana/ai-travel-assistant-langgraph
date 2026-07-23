@@ -1,4 +1,5 @@
 def get_flights(city: str):
+    city = city.strip().title()
 
     flights = {
         "Goa":

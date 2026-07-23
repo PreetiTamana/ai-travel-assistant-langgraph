@@ -1,4 +1,5 @@
 def get_hotels(city: str):
+    city = city.strip().title()
 
     hotels = {
         "Goa": "Hotel: Taj Fort Aguada | ₹4500/night",

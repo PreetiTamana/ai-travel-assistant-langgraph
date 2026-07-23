@@ -1,4 +1,5 @@
 def get_attractions(city: str):
+    city = city.strip().title()
 
     attractions = {
         "Goa": "Baga Beach, Fort Aguada, Dudhsagar Falls",
