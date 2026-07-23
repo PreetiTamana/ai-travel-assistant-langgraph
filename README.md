@@ -1,53 +1,43 @@
-# AI Travel Assistant
+# AI Travel Assistant 
 
-An AI-powered Travel Assistant built using **LangGraph**, **Ollama**, and **Python** that plans personalized trips by orchestrating multiple travel tools through an agentic workflow.
+An AI-powered multi-agent travel planner built with **LangGraph**, **LangChain**, and **Ollama**.
 
-## Features
-
-- AI Planner Agent
-- Weather Information
-- Flight Recommendations
-- Hotel Suggestions
-- Restaurant Recommendations
-- Tourist Attraction Suggestions
-- AI-generated Day-wise Travel Itinerary
-- Multi-step workflow using LangGraph
-- State Management using TypedDict
-- Conditional Tool Routing
+The assistant automatically gathers travel information using multiple tools and generates a complete travel itinerary.
 
 ---
 
-## Architecture
+## Features
 
-```
+- Multi-agent workflow using LangGraph
+- AI planner extracts travel details from user queries
+- Sequential tool execution
+- Weather lookup
+- Flight suggestions
+- Hotel recommendations
+- Restaurant recommendations
+- Tourist attraction recommendations
+- AI-generated itinerary
+- Structured state management
+
+---
+
+## Workflow
+
 User Query
-      │
-      ▼
- Planner Agent
-      │
-      ▼
- ┌───────────────┐
- │ Weather Tool  │
- └───────────────┘
-      │
-      ▼
- Flight Tool
-      │
-      ▼
- Hotel Tool
-      │
-      ▼
- Restaurant Tool
-      │
-      ▼
- Attraction Tool
-      │
-      ▼
- Itinerary Generator
-      │
-      ▼
- Final Travel Plan
-```
+↓
+Planner
+↓
+Weather
+↓
+Flights
+↓
+Hotels
+↓
+Restaurants
+↓
+Attractions
+↓
+Itinerary Generator
 
 ---
 
@@ -55,10 +45,10 @@ User Query
 
 - Python
 - LangGraph
-- Ollama
 - LangChain
+- Ollama
+- Qwen 3 4B
 - Pydantic
-- TypedDict
 
 ---
 
@@ -71,8 +61,8 @@ travel-assistant/
 ├── graph.py
 ├── nodes.py
 ├── state.py
-├── models.py
 ├── prompts.py
+├── models.py
 │
 ├── tools/
 │   ├── weather.py
@@ -86,136 +76,55 @@ travel-assistant/
 
 ---
 
-## Workflow
-
-1. User enters a travel query.
-2. Planner Agent extracts:
-   - Destination
-   - Trip Duration
-   - Budget
-3. LangGraph routes the workflow.
-4. Travel tools are executed one by one.
-5. All collected information is stored in a shared state.
-6. The Itinerary Agent generates a complete travel plan.
-
----
-
 ## Example
 
-### Input
+**Input**
 
 ```
-Plan a 3-day trip to Goa
+Plan a 3 day trip to Goa
 ```
 
-### Output
+**Output**
 
-```
-Goa Travel Itinerary
-
-Overview
-...
-
-Day 1
-Morning
-Afternoon
-Evening
-
-Day 2
-...
-
-Day 3
-...
-
-Estimated Budget
-...
-
-Final Note
-...
-```
+- Weather information
+- Flight details
+- Hotel recommendation
+- Restaurant suggestions
+- Attractions
+- Complete day-wise itinerary
 
 ---
 
-## Concepts Used
+## Current Status
 
-- Agentic AI
-- Multi-Agent Workflow
-- State Management
-- Conditional Edges
-- Prompt Engineering
-- LLM Integration
-- Tool Calling
-- Workflow Orchestration
-
----
-
-## Future Improvements
-
-- Real-time Weather API Integration
-- Flight Search API Integration
-- Hotel Booking API Integration
-- Google Maps Integration
-- PDF Itinerary Export
-- Streamlit Frontend
-- Memory Support
-- Retrieval-Augmented Generation (RAG)
-- Voice-based Travel Assistant
+- Planner Agent ✅
+- Weather Tool ✅
+- Flight Tool ✅
+- Hotel Tool ✅
+- Restaurant Tool ✅
+- Attraction Tool ✅
+- Itinerary Generator ✅
+- LangGraph Workflow ✅
 
 ---
 
-## Installation
+## Improvements Planned
 
-Clone the repository
-
-```bash
-git clone https://github.com/yourusername/travel-assistant.git
-```
-
-Navigate to the project
-
-```bash
-cd travel-assistant
-```
-
-Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-Start the Ollama server
-
-```bash
-ollama serve
-```
-
-Pull the required model
-
-```bash
-ollama pull qwen3:4b
-```
-
-Run the application
-
-```bash
-python app.py
-```
+- Real weather API
+- Real hotel API
+- Flight API integration
+- Google Maps integration
+- Cost estimation
+- PDF itinerary export
+- Streamlit interface
+- Memory support
+- Parallel tool execution
+- Faster inference using optimized models
 
 ---
 
-## Learning Outcomes
+## Notes
 
-This project demonstrates:
+The current version uses mock travel tools for demonstration purposes. The planner normalizes city names before tool execution to ensure consistent lookups (e.g., `goa` → `Goa`).
 
-- Building AI agents using LangGraph
-- Workflow orchestration with conditional routing
-- State management across multiple agents
-- Prompt engineering
-- Integration of local LLMs using Ollama
-- Multi-step reasoning and tool execution
-
----
-
-## License
-
-This project is intended for learning and educational purposes.
+Some responses may be slower because the project runs locally using Ollama. Performance optimization and parallel execution are planned in future updates.
